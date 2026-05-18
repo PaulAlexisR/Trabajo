@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SkySearch · Buscador de Vuelos</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+      color: #1a2c3e;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header / Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1E3C72, #2A5298);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero h1 i {
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+      color: #2a5298;
+      font-size: 2.3rem;
+    }
+
+    .hero p {
+      color: #4a627a;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* Tarjeta de búsqueda */
+    .search-card {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.05);
+      padding: 1.8rem 2rem;
+      margin-bottom: 2.5rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.2rem;
+      align-items: end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #2c4b6e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-group label i {
+      font-size: 0.9rem;
+      width: 1.2rem;
+      color: #3b82f6;
+    }
+
+    input, select {
+      background: white;
+      border: 1px solid #d4dfe9;
+      border-radius: 1.2rem;
+      padding: 0.8rem 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #0a2540;
+      transition: 0.2s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    .btn-search {
+      background: linear-gradient(105deg, #1e3c72, #2a5298);
+      border: none;
+      border-radius: 1.8rem;
+      padding: 0.85rem 1.5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 14px rgba(37, 77, 117, 0.25);
+    }
+
+    .btn-search:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(105deg, #254a72, #3461a8);
+      box-shadow: 0 12px 20px -8px rgba(0, 35, 70, 0.3);
+    }
+
+    /* Switch roundtrip */
+    .roundtrip-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      background: #f1f5f9;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      width: fit-content;
+    }
+
+    .roundtrip-group span {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 26px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #cbd5e1;
+      transition: 0.3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #3b82f6;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    .return-date-wrapper {
+      transition: 0.2s ease;
+    }
+
+    /* Resultados */
+    .results-section {
+      margin-top: 0.5rem;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-header h2 {
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #0f2c44;
+    }
+
+    .badge-count {
+      background: #eef2ff;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .flights-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .flight-card {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+      border: 1px solid #eef2f8;
+    }
+
+    .flight-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px -12px rgba(0,0,0,0.12);
+      border-color: #cbdff2;
+    }
+
+    .flight-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      align-items: center;
+      flex: 2;
+    }
+
+    .airline-badge {
+      background: #eef3fc;
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .route {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .route span {
+      font-weight: 800;
+      color: #1e3c72;
+    }
+
+    .date-time {
+      color: #4c6f8c;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .price {
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: #1f6392;
+      letter-spacing: -0.5px;
+    }
+
+    .price small {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #5f7f9c;
+    }
+
+    .class-badge {
+      background: #f1f5f9;
+      border-radius: 20px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .divider {
+      margin: 1rem 0;
+      border-top: 2px dashed #dce5ef;
+    }
+
+    .subtitle {
+      font-weight: 600;
+      margin: 1rem 0 0.5rem;
+      color: #2c6280;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      background: #f8fafc;
+      border-radius: 2rem;
+      color: #5e7e9e;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top: 4px solid #2a5298;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: #5c6f87;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 1rem; }
+      .search-card { padding: 1.2rem; }
+      .flight-card { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .price { align-self: flex-end; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1><i class="fas fa-plane-departure"></i> SkySearch <i class="fas fa-plane-arrival"></i></h1>
+    <p>Encuentra vuelos al mejor precio · Destinos internacionales</p>
+  </div>
+
+  <div class="search-card">
+    <div class="roundtrip-group">
+      <span><i class="fas fa-exchange-alt"></i> Ida y vuelta</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="roundtripToggle">
+        <span class="slider"></span>
+      </label>
+      <span style="font-size:0.75rem;">(ida simple / ida+vuelta)</span>
+    </div>
+
+    <form id="flightSearchForm">
+      <div class="form-grid">
+        <div class="input-group">
+          <label><i class="fas fa-map-marker-alt"></i> Origen</label>
+          <input type="text" id="origin" placeholder="Ciudad o código" value="Madrid" required>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-flag-checkered"></i> Destino</label>
+          <input type="text" id="destination" placeholder="Ciudad o código" value="Barcelona" required>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-calendar-day"></i> Fecha Ida</label>
+          <input type="date" id="departDate" required>
+        </div>
+        <div class="input-group return-date-wrapper" id="returnDateGroup">
+          <label><i class="fas fa-calendar-week"></i> Fecha Regreso</label>
+          <input type="date" id="returnDate" disabled>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-users"></i> Pasajeros</label>
+          <select id="passengers">
+            <option value="1">1 adulto</option>
+            <option value="2" selected>2 adultos</option>
+            <option value="3">3 adultos</option>
+            <option value="4">4 adultos</option>
+            <option value="5">5+ adultos</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label><i class="fas fa-crown"></i> Clase</label>
+          <select id="cabinClass">
+            <option value="economy">Económica</option>
+            <option value="business">Business</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <button type="submit" class="btn-search"><i class="fas fa-search"></i> Buscar vuelos</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Resultados dinámicos -->
+  <div class="results-section" id="resultsContainer">
+    <div class="result-header">
+      <h2><i class="fas fa-ticket-alt"></i> Vuelos disponibles</h2>
+      <div class="badge-count" id="resultCountBadge">0 resultados</div>
+    </div>
+    <div id="flightsList">
+      <div class="empty-state">
+        <i class="fas fa-plane" style="font-size: 2.5rem; opacity: 0.5;"></i>
+        <p style="margin-top: 1rem;">Completa el formulario y busca los mejores vuelos ✈️</p>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <i class="fas fa-globe-americas"></i> Simulación con datos realistas · Precios por pasajero + clase
+  </footer>
+</div>
+
+<script>
+  // ---------- BASE DE DATOS DE VUELOS SIMULADOS (14 conexiones realistas) ----------
+  const flightsDB = [
+    { id: 1, airline: "Iberia", origin: "Madrid", dest: "Barcelona", date: "2025-05-10", price: 89, duration: "1h 25m", stops: 0 },
+    { id: 2, airline: "Vueling", origin: "Madrid", dest: "Barcelona", date: "2025-05-10", price: 49, duration: "1h 20m", stops: 0 },
+    { id: 3, airline: "Air Europa", origin: "Madrid", dest: "Paris", date: "2025-05-15", price: 129, duration: "2h 05m", stops: 0 },
+    { id: 4, airline: "Iberia", origin: "Madrid", dest: "Paris", date: "2025-05-15", price: 149, duration: "2h 00m", stops: 0 },
+    { id: 5, airline: "British Airways", origin: "London", dest: "Madrid", date: "2025-05-12", price: 112, duration: "2h 30m", stops: 0 },
+    { id: 6, airline: "Ryanair", origin: "Barcelona", dest: "London", date: "2025-05-18", price: 39, duration: "2h 15m", stops: 0 },
+    { id: 7, airline: "Air France", origin: "Paris", dest: "New York", date: "2025-06-01", price: 520, duration: "8h 10m", stops: 0 },
+    { id: 8, airline: "Delta", origin: "New York", dest: "Paris", date: "2025-06-05", price: 590, duration: "7h 50m", stops: 0 },
+    { id: 9, airline: "LATAM", origin: "Madrid", dest: "Santiago", date: "2025-07-10", price: 870, duration: "13h 20m", stops: 1 },
+    { id: 10, airline: "Avianca", origin: "Madrid", dest: "Bogotá", date: "2025-07-15", price: 680, duration: "10h 45m", stops: 0 },
+    { id: 11, airline: "Turkish Airlines", origin: "Madrid", dest: "Estambul", date: "2025-05-20", price: 280, duration: "4h 15m", stops: 0 },
+    { id: 12, airline: "Emirates", origin: "Barcelona", dest: "Dubai", date: "2025-05-25", price: 650, duration: "6h 50m", stops: 0 },
+    { id: 13, airline: "Qatar Airways", origin: "Madrid", dest: "Doha", date: "2025-06-12", price: 590, duration: "6h 30m", stops: 0 },
+    { id: 14, airline: "American Airlines", origin: "New York", dest: "Madrid", date: "2025-06-18", price: 510, duration: "7h 20m", stops: 0 },
+    { id: 15, airline: "Iberia", origin: "Madrid", dest: "London", date: "2025-05-22", price: 105, duration: "2h 10m", stops: 0 },
+    { id: 16, airline: "EasyJet", origin: "Madrid", dest: "London", date: "2025-05-22", price: 65, duration: "2h 15m", stops: 0 },
+    { id: 17, airline: "Air Europa", origin: "Barcelona", dest: "Madrid", date: "2025-05-11", price: 55, duration: "1h 25m", stops: 0 },
+    { id: 18, airline: "Vueling", origin: "Paris", dest: "Barcelona", date: "2025-05-18", price: 79, duration: "1h 50m", stops: 0 },
+    { id: 19, airline: "Lufthansa", origin: "Madrid", dest: "Berlin", date: "2025-06-05", price: 189, duration: "2h 45m", stops: 0 },
+    { id: 20, airline: "KLM", origin: "Amsterdam", dest: "Madrid", date: "2025-06-08", price: 152, duration: "2h 30m", stops: 0 },
+    { id: 21, airline: "Iberia Express", origin: "Madrid", dest: "Lisboa", date: "2025-05-14", price: 78, duration: "1h 20m", stops: 0 },
+    { id: 22, airline: "TAP", origin: "Lisboa", dest: "Madrid", date: "2025-05-19", price: 85, duration: "1h 25m", stops: 0 },
+    { id: 23, airline: "Ryanair", origin: "Barcelona", dest: "Rome", date: "2025-05-27", price: 44, duration: "1h 45m", stops: 0 },
+    { id: 24, airline: "ITA Airways", origin: "Rome", dest: "Madrid", date: "2025-05-29", price: 99, duration: "2h 20m", stops: 0 }
+  ];
+
+  // Helper: obtener fecha actual y establecer valores por defecto en fechas
+  function setDefaultDates() {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const defaultDate = `${yyyy}-${mm}-${dd}`;
+    
+    const departInput = document.getElementById('departDate');
+    if (!departInput.value) departInput.value = defaultDate;
+    
+    // fecha regreso +3 días
+    const future = new Date(today);
+    future.setDate(today.getDate() + 3);
+    const returnDefault = `${future.getFullYear()}-${String(future.getMonth()+1).padStart(2,'0')}-${String(future.getDate()).padStart(2,'0')}`;
+    const returnInput = document.getElementById('returnDate');
+    if (!returnInput.value) returnInput.value = returnDefault;
+  }
+
+  // Lógica toggle ida/vuelta
+  const roundtripToggle = document.getElementById('roundtripToggle');
+  const returnDateInput = document.getElementById('returnDate');
+  const returnDateGroup = document.getElementById('returnDateGroup');
+
+  function toggleReturnDate() {
+    const isRoundtrip = roundtripToggle.checked;
+    returnDateInput.disabled = !isRoundtrip;
+    if (!isRoundtrip) {
+      returnDateInput.value = '';
+      returnDateGroup.style.opacity = '0.6';
+    } else {
+      if (!returnDateInput.value) setDefaultDates();
+      returnDateGroup.style.opacity = '1';
+    }
+  }
+  roundtripToggle.addEventListener('change', toggleReturnDate);
+  toggleReturnDate();
+
+  // Búsqueda de vuelos filtrando DB según origen/destino/fecha + transformar clase y pasajeros
+  function searchFlights(origin, destination, departDate, returnDate, passengers, cabinClass) {
+    // vuelos de ida
+    const outbound = flightsDB.filter(flight => 
+      flight.origin.toLowerCase() === origin.toLowerCase() &&
+      flight.dest.toLowerCase() === destination.toLowerCase() &&
+      flight.date === departDate
+    );
+    
+    let inbound = [];
+    if (returnDate && roundtripToggle.checked) {
+      inbound = flightsDB.filter(flight => 
+        flight.origin.toLowerCase() === destination.toLowerCase() &&
+        flight.dest.toLowerCase() === origin.toLowerCase() &&
+        flight.date === returnDate
+      );
+    }
+    
+    // calcular precio final con pasajeros y clase
+    const calculatePrice = (basePrice, pax, cabin) => {
+      let multiplier = 1;
+      if (cabin === 'business') multiplier = 2.3; // business premium
+      let total = basePrice * multiplier * pax;
+      return Math.round(total);
+    };
+    
+    const paxCount = parseInt(passengers);
+    const cabin = cabinClass;
+    
+    const enrichFlights = (flightsArray, type) => {
+      return flightsArray.map(flight => ({
+        ...flight,
+        type: type,
+        finalPrice: calculatePrice(flight.price, paxCount, cabin),
+        basePricePerPax: flight.price,
+        cabinClass: cabin,
+        passengers: paxCount
+      }));
+    };
+    
+    let outboundEnriched = enrichFlights(outbound, 'ida');
+    let inboundEnriched = enrichFlights(inbound, 'regreso');
+    
+    // ordenar por precio final
+    outboundEnriched.sort((a,b) => a.finalPrice - b.finalPrice);
+    inboundEnriched.sort((a,b) => a.finalPrice - b.finalPrice);
+    
+    return { outbound: outboundEnriched, inbound: inboundEnriched };
+  }
+  
+  // Renderizado de tarjetas
+  function renderFlights(outboundFlights, inboundFlights, isRoundtrip, originName, destName, departDate, returnDateValue) {
+    const container = document.getElementById('flightsList');
+    const badge = document.getElementById('resultCountBadge');
+    const totalFlights = outboundFlights.length + (isRoundtrip ? inboundFlights.length : 0);
+    badge.textContent = `${totalFlights} ${totalFlights === 1 ? 'vuelo' : 'vuelos'}`;
+    
+    if (totalFlights === 0) {
+      container.innerHTML = `<div class="empty-state">
+        <i class="fas fa-map-marked-alt" style="font-size: 2.5rem;"></i>
+        <p>No hay vuelos para <strong>${originName} → ${destName}</strong> el ${departDate}.<br>Prueba otras fechas o destinos.</p>
+      </div>`;
+      return;
+    }
+    
+    let html = `<div class="flights-grid">`;
+    
+    // SECCIÓN IDA
+    if (outboundFlights.length > 0) {
+      html += `<div class="subtitle"><i class="fas fa-plane-departure"></i> Vuelos de ida · ${originName} → ${destName} · ${departDate}</div>`;
+      outboundFlights.forEach(flight => {
+        html += buildFlightCard(flight);
+      });
+    } else {
+      html += `<div class="empty-state" style="padding:1rem; margin-bottom:1rem;">⚠️ No hay vuelos de ida para la fecha seleccionada.</div>`;
+    }
+    
+    // SECCIÓN REGRESO (solo si ida y vuelta activada)
+    if (isRoundtrip && inboundFlights.length > 0) {
+      html += `<div class="divider"></div>`;
+      html += `<div class="subtitle"><i class="fas fa-plane-arrival"></i> Vuelos de regreso · ${destName} → ${originName} · ${returnDateValue}</div>`;
+      inboundFlights.forEach(flight => {
+        html += buildFlightCard(flight);
+      });
+    } else if (isRoundtrip && inboundFlights.length === 0 && outboundFlights.length > 0) {
+      html += `<div class="divider"></div><div class="empty-state" style="padding:1rem;">🔄 No hay vuelos de regreso disponibles para la fecha ${returnDateValue}. Intenta otra fecha.</div>`;
+    }
+    
+    html += `</div>`;
+    container.innerHTML = html;
+  }
+  
+  function buildFlightCard(flight) {
+    const cabinDisplay = flight.cabinClass === 'business' ? 'Business ✨' : 'Económica';
+    const cabinIcon = flight.cabinClass === 'business' ? '<i class="fas fa-champagne-glasses"></i>' : '<i class="fas fa-seat"></i>';
+    const pricePerPaxDisplay = flight.basePricePerPax;
+    const totalPrice = flight.finalPrice;
+    const paxCount = flight.passengers;
+    const routeText = `${flight.origin} → ${flight.dest}`;
+    const stopsText = flight.stops === 0 ? 'Directo' : `${flight.stops} escala(s)`;
+    return `
+      <div class="flight-card">
+        <div class="flight-info">
+          <div class="airline-badge"><i class="fas fa-building"></i> ${flight.airline}</div>
+          <div class="route"><span>${routeText}</span> · ${flight.duration}</div>
+          <div class="date-time"><i class="far fa-calendar-alt"></i> ${flight.date} · ${stopsText}</div>
+          <div class="class-badge">${cabinIcon} ${cabinDisplay}</div>
+        </div>
+        <div class="price">
+          $${totalPrice} <small>total</small>
+          <span style="font-size:0.7rem; display:block;">$${pricePerPaxDisplay} x ${paxCount} pax</span>
+        </div>
+      </div>
+    `;
+  }
+  
+  // simular spinner y búsqueda
+  const searchForm = document.getElementById('flightSearchForm');
+  const resultsContainerDiv = document.getElementById('flightsList');
+  
+  searchForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // mostrar spinner
+    resultsContainerDiv.innerHTML = `<div style="display:flex; justify-content:center; padding:3rem;"><div class="spinner"></div><p style="margin-left:1rem;">Buscando vuelos...</p></div>`;
+    
+    const origin = document.getElementById('origin').value.trim();
+    const destination = document.getElementById('destination').value.trim();
+    let departDate = document.getElementById('departDate').value;
+    let returnDate = document.getElementById('returnDate').value;
+    const passengers = document.getElementById('passengers').value;
+    const cabinClass = document.getElementById('cabinClass').value;
+    const isRoundtripActive = roundtripToggle.checked;
+    
+    if (!origin || !destination) {
+      resultsContainerDiv.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Ingresa origen y destino</div>`;
+      return;
+    }
+    if (!departDate) {
+      resultsContainerDiv.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-times"></i> Selecciona una fecha de ida</div>`;
+      return;
+    }
+    if (isRoundtripActive && !returnDate) {
+      resultsContainerDiv.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-times"></i> Para ida y vuelta, selecciona fecha de regreso</div>`;
+      return;
+    }
+    
+    // simulamos pequeño delay (sensación real)
+    await new Promise(resolve => setTimeout(resolve, 600));
+    
+    const { outbound, inbound } = searchFlights(origin, destination, departDate, returnDate, passengers, cabinClass);
+    
+    renderFlights(outbound, inbound, isRoundtripActive, origin, destination, departDate, returnDate);
+  });
+  
+  // inicializar fechas por defecto y primera sugerencia (vuelos de ejemplo para Madrid - Barcelona)
+  setDefaultDates();
+  // precargar resultados con ejemplo Madrid-Barcelona en la fecha actual para mostrar demo atractiva
+  window.addEventListener('DOMContentLoaded', () => {
+    const demoOrigin = "Madrid";
+    const demoDest = "Barcelona";
+    const demoDate = document.getElementById('departDate').value;
+    const demoPax = document.getElementById('passengers').value;
+    const demoClass = document.getElementById('cabinClass').value;
+    const isRound = roundtripToggle.checked;
+    const demoReturn = document.getElementById('returnDate').value;
+    if (demoDate) {
+      const { outbound, inbound } = searchFlights(demoOrigin, demoDest, demoDate, isRound ? demoReturn : null, demoPax, demoClass);
+      renderFlights(outbound, inbound, isRound, demoOrigin, demoDest, demoDate, demoReturn);
+    } else {
+      // si no hay fecha (caso borde) mostrar vacío amigable
+      document.getElementById('flightsList').innerHTML = `<div class="empty-state"><i class="fas fa-search"></i> Ingresa tu viaje y descubre ofertas</div>`;
+    }
+  });
+</script>
+</body>
+</html>
